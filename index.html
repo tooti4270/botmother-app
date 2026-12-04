@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BotMother — Menu</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg: var(--tg-theme-bg-color, #0f1115);
+    --card: var(--tg-theme-secondary-bg-color, #1b1f27);
+    --text: var(--tg-theme-text-color, #f2f4f8);
+    --hint: var(--tg-theme-hint-color, #8a93a6);
+    --accent: var(--tg-theme-button-color, #b04df0);
+    --accent2:#4dc9f0;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding:14px 14px 92px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 6px 18px rgba(176,77,240,.35)}
+  .head h1{font-size:19px;margin:0}
+  .head p{margin:2px 0 0;color:var(--hint);font-size:12.5px}
+  .wallet{display:flex;gap:10px;margin:12px 0}
+  .wcard{flex:1;background:var(--card);border-radius:var(--radius);padding:12px 14px}
+  .wcard .k{color:var(--hint);font-size:11.5px}
+  .wcard .v{font-size:17px;font-weight:700;margin-top:3px}
+  .wcard .v small{font-size:11px;color:var(--accent2)}
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14.5px}
+  .search input::placeholder{color:var(--hint)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--hint);font-size:13px;cursor:pointer;border:1px solid transparent}
+  .chip.on{background:linear-gradient(135deg,var(--accent),#8a4df0);color:#fff;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--card);border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform .08s}
+  .tile:active{transform:scale(.97)}
+  .tile .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:9px}
+  .tile h3{margin:0 0 3px;font-size:14.5px}
+  .tile p{margin:0;color:var(--hint);font-size:11.5px;line-height:1.5}
+  .tile .badge{float:right;font-size:9.5px;background:rgba(77,201,240,.16);color:var(--accent2);padding:2px 7px;border-radius:99px}
+  .sec{font-size:13px;color:var(--hint);margin:16px 2px 8px;font-weight:600;letter-spacing:.02em}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid rgba(255,255,255,.06);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .tab{flex:1;text-align:center;color:var(--hint);font-size:10.5px;cursor:pointer}
+  .tab .ti{font-size:20px;display:block;margin-bottom:2px}
+  .tab.on{color:var(--accent)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="logo">👩‍🍼</div>
+    <div>
+      <h1>BotMother</h1>
+      <p>The all-in-one bot — hundreds of tools, one home</p>
+    </div>
+  </div>
+
+  <div class="wallet">
+    <div class="wcard"><div class="k">💰 Wallet balance</div><div class="v">0 <small>credits</small></div></div>
+    <div class="wcard"><div class="k">⭐ Plan</div><div class="v">Free <small>upgrade →</small></div></div>
+  </div>
+
+  <div class="search">🔍 <input id="q" type="text" placeholder="Search 200+ tools… (e.g. download, pdf, price)"></div>
+
+  <div class="chips" id="chips">
+    <div class="chip on" data-cat="all">All</div>
+    <div class="chip" data-cat="dl">📥 Download</div>
+    <div class="chip" data-cat="media">🎬 Media</div>
+    <div class="chip" data-cat="ai">🧠 AI</div>
+    <div class="chip" data-cat="money">💰 Money</div>
+    <div class="chip" data-cat="group">🛡 Groups</div>
+    <div class="chip" data-cat="tools">🧰 Tools</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="tabbar">
+    <div class="tab on"><span class="ti">🏠</span>Home</div>
+    <div class="tab"><span class="ti">🧩</span>Tools</div>
+    <div class="tab"><span class="ti">💰</span>Wallet</div>
+    <div class="tab"><span class="ti">📣</span>Earn</div>
+    <div class="tab"><span class="ti">👤</span>Profile</div>
+  </div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const FEATURES = [
+    ['dl','📥','Download Center','YouTube, Instagram, TikTok, Spotify & more','#b04df0','HOT'],
+    ['dl','🎵','Song Finder','Send a clip, get the song','#f04d8a',''],
+    ['dl','☁️','Server Download','We fetch it at full speed','#4d8af0',''],
+    ['media','🎬','Video to MP3','Any video → clean audio','#f09a4d',''],
+    ['media','🗜','Compressor','Shrink videos & photos','#4df0b0',''],
+    ['media','🎞','GIF Maker','Video moments → GIF','#f0e04d',''],
+    ['media','🖼','Image to PDF','Photos → tidy PDF','#4dc9f0',''],
+    ['media','✨','Remove Background','One tap, clean cut-out','#c94df0','AI'],
+    ['media','🎤','Vocal Remover','Song → karaoke track','#f04d6e','AI'],
+    ['ai','💬','AI Chat','Chat with top AI models','#4df0e0','AI'],
+    ['ai','🗣','Voice Assistant','Talk, it answers back','#8af04d','AI'],
+    ['ai','📄','Chat with PDF','Ask questions from any file','#f0b04d','AI'],
+    ['ai','🔤','OCR','Photo text → editable text','#4d7af0',''],
+    ['money','💱','Live Prices','Currency, gold & crypto','#f0d24d',''],
+    ['money','📈','Price Alerts','Ping when it hits your number','#4df08a',''],
+    ['money','🧾','Expense Tracker','Personal money diary','#f08a4d',''],
+    ['money','🛍','Shop','Buy slots, VIP & more','#c94df0',''],
+    ['group','🛡','Group Guardian','Anti-spam, captcha, locks','#4da6f0','PRO'],
+    ['group','📣','Ad Network','Reach thousands of groups','#f04d4d','NEW'],
+    ['group','🔄','Exchange Network','Grow with partner channels','#4df0c9','NEW'],
+    ['tools','📧','Temp Mail','Disposable inboxes in-bot','#8a4df0',''],
+    ['tools','🔐','Gmail Variants','Dots & plus generator','#4df07a',''],
+    ['tools','📦','My Cloud','Your files, searchable','#f09a4d',''],
+    ['tools','🔳','QR Studio','Make & scan QR codes','#4dc9f0',''],
+  ];
+  const grid = document.getElementById('grid');
+  function render(cat, q){
+    grid.innerHTML = '';
+    FEATURES.filter(f => (cat==='all' || f[0]===cat) &&
+      (f[2]+' '+f[3]).toLowerCase().includes(q.toLowerCase()))
+    .forEach(f => {
+      const d = document.createElement('div');
+      d.className = 'tile';
+      d.innerHTML = (f[6] ? `<span class="badge">${f[6]}</span>` : '') +
+        `<div class="ic" style="background:${f[5]}26">${f[1]}</div><h3>${f[2]}</h3><p>${f[3]}</p>`;
+      d.onclick = () => { if (tg) tg.sendData(JSON.stringify({feature: f[2]})); };
+      grid.appendChild(d);
+    });
+    if (!grid.children.length)
+      grid.innerHTML = '<p style="color:var(--hint);grid-column:1/-1;text-align:center">Nothing found — try another word 🔍</p>';
+  }
+  let cat = 'all';
+  document.getElementById('chips').addEventListener('click', e => {
+    if (!e.target.classList.contains('chip')) return;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    e.target.classList.add('on'); cat = e.target.dataset.cat;
+    render(cat, document.getElementById('q').value);
+  });
+  document.getElementById('q').addEventListener('input', e => render(cat, e.target.value));
+  render('all', '');
+</script>
+</body>
+</html>
