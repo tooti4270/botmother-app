@@ -7,137 +7,379 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg: var(--tg-theme-bg-color, #0f1115);
-    --card: var(--tg-theme-secondary-bg-color, #1b1f27);
+    --bg: var(--tg-theme-bg-color, #0d0f14);
+    --card: var(--tg-theme-secondary-bg-color, #1a1e28);
+    --card2: rgba(255,255,255,.045);
     --text: var(--tg-theme-text-color, #f2f4f8);
     --hint: var(--tg-theme-hint-color, #8a93a6);
-    --accent: var(--tg-theme-button-color, #b04df0);
-    --accent2:#4dc9f0;
-    --radius:18px;
+    --accent: #b04df0;
+    --accent2: #4dc9f0;
+    --radius: 18px;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding:14px 14px 92px}
-  .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 6px 18px rgba(176,77,240,.35)}
-  .head h1{font-size:19px;margin:0}
-  .head p{margin:2px 0 0;color:var(--hint);font-size:12.5px}
-  .wallet{display:flex;gap:10px;margin:12px 0}
-  .wcard{flex:1;background:var(--card);border-radius:var(--radius);padding:12px 14px}
-  .wcard .k{color:var(--hint);font-size:11.5px}
-  .wcard .v{font-size:17px;font-weight:700;margin-top:3px}
-  .wcard .v small{font-size:11px;color:var(--accent2)}
-  .search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding:14px 14px 96px}
+  /* header */
+  .head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .head .who{flex:1;min-width:0}
+  .head h1{font-size:16.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head p{margin:2px 0 0;color:var(--hint);font-size:12px}
+  .langpill{background:var(--card);border:1px solid rgba(255,255,255,.08);color:var(--text);border-radius:99px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+  /* hero */
+  .hero{border-radius:22px;padding:17px;background:linear-gradient(120deg,#7b2ff7,#b04df0 42%,#2f9df7);color:#fff;box-shadow:0 12px 30px rgba(150,60,240,.35);position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.13);right:-70px;top:-90px}
+  .hero .k{font-size:12px;opacity:.85}
+  .hero .bal{font-size:31px;font-weight:800;margin:3px 0 2px}
+  .hero .bal small{font-size:13px;font-weight:600;opacity:.85}
+  .hero .stats{display:flex;gap:16px;margin:11px 0 14px;font-size:12px;position:relative;z-index:1}
+  .hero .stats b{display:block;font-size:14.5px}
+  .hero .row{display:flex;gap:9px;position:relative;z-index:1}
+  .hbtn{flex:1;text-align:center;padding:11px;border-radius:13px;font-size:13.5px;font-weight:700;cursor:pointer;border:none}
+  .hbtn.white{background:#fff;color:#7b2ff7}
+  .hbtn.glass{background:rgba(255,255,255,.18);color:#fff}
+  /* search */
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 13px;margin:14px 0 12px}
   .search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14.5px}
   .search input::placeholder{color:var(--hint)}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+  /* featured */
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:15px 2px 9px}
+  .sec h2{font-size:14.5px;margin:0}
+  .sec span{font-size:12px;color:var(--accent2)}
+  .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}
+  .rail::-webkit-scrollbar{display:none}
+  .feat{flex:0 0 148px;border-radius:18px;padding:14px;color:#fff;cursor:pointer;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end}
+  .feat .fi{font-size:25px;margin-bottom:auto}
+  .feat h3{margin:0 0 2px;font-size:14.5px}
+  .feat p{margin:0;font-size:11px;opacity:.85;line-height:1.45}
+  /* chips + grid */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}
   .chips::-webkit-scrollbar{display:none}
-  .chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--hint);font-size:13px;cursor:pointer;border:1px solid transparent}
+  .chip{white-space:nowrap;padding:8px 14px;border-radius:99px;background:var(--card);color:var(--hint);font-size:13px;cursor:pointer}
   .chip.on{background:linear-gradient(135deg,var(--accent),#8a4df0);color:#fff;font-weight:600}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .tile{background:var(--card);border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform .08s}
-  .tile:active{transform:scale(.97)}
+  .tile{background:var(--card);border-radius:var(--radius);padding:13px;cursor:pointer;position:relative;transition:transform .08s}
+  .tile:active{transform:scale(.96)}
   .tile .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:9px}
-  .tile h3{margin:0 0 3px;font-size:14.5px}
+  .tile h3{margin:0 0 3px;font-size:14px;padding-right:16px}
   .tile p{margin:0;color:var(--hint);font-size:11.5px;line-height:1.5}
-  .tile .badge{float:right;font-size:9.5px;background:rgba(77,201,240,.16);color:var(--accent2);padding:2px 7px;border-radius:99px}
-  .sec{font-size:13px;color:var(--hint);margin:16px 2px 8px;font-weight:600;letter-spacing:.02em}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid rgba(255,255,255,.06);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-  .tab{flex:1;text-align:center;color:var(--hint);font-size:10.5px;cursor:pointer}
-  .tab .ti{font-size:20px;display:block;margin-bottom:2px}
+  .badge{position:absolute;top:11px;right:11px;font-size:9px;font-weight:700;background:rgba(77,201,240,.18);color:var(--accent2);padding:2.5px 7px;border-radius:99px}
+  .star{position:absolute;bottom:10px;right:11px;font-size:15px;color:var(--hint);opacity:.55}
+  .star.on{color:#ffd24d;opacity:1}
+  /* list rows (tools / wallet / earn) */
+  .row-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:15px;padding:12px 13px;margin-bottom:9px;cursor:pointer}
+  .row-item .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .row-item h3{margin:0;font-size:14px}
+  .row-item p{margin:2px 0 0;color:var(--hint);font-size:11.5px;line-height:1.45}
+  .row-item .arr{margin-left:auto;color:var(--hint);font-size:17px}
+  .group-title{font-size:12px;color:var(--hint);font-weight:700;letter-spacing:.05em;margin:15px 2px 8px;text-transform:uppercase}
+  /* tabbar */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid rgba(255,255,255,.07);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:10}
+  .tab{flex:1;text-align:center;color:var(--hint);font-size:10.5px;cursor:pointer;padding-top:2px}
+  .tab .ti{font-size:20px;display:block;margin-bottom:1px;filter:grayscale(1);opacity:.6}
   .tab.on{color:var(--accent)}
-  .hidden{display:none}
+  .tab.on .ti{filter:none;opacity:1}
+  .view{display:none}
+  .view.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .lang-cell{background:var(--card);border-radius:13px;padding:12px;font-size:14px;cursor:pointer;text-align:center}
+  .lang-cell.on{outline:2px solid var(--accent);font-weight:700}
+  .note{color:var(--hint);font-size:12px;line-height:1.6;margin:10px 2px}
+  .big-cta{display:block;text-align:center;background:linear-gradient(135deg,var(--accent),#8a4df0);color:#fff;font-weight:700;font-size:15px;padding:14px;border-radius:15px;cursor:pointer;margin:12px 0}
 </style>
 </head>
 <body>
   <div class="head">
-    <div class="logo">👩‍🍼</div>
-    <div>
-      <h1>BotMother</h1>
+    <div class="avatar" id="avatar">M</div>
+    <div class="who">
+      <h1 id="uname">BotMother</h1>
       <p>The all-in-one bot — hundreds of tools, one home</p>
     </div>
+    <button class="langpill" id="langpill">🌐 EN</button>
   </div>
 
-  <div class="wallet">
-    <div class="wcard"><div class="k">💰 Wallet balance</div><div class="v">0 <small>credits</small></div></div>
-    <div class="wcard"><div class="k">⭐ Plan</div><div class="v">Free <small>upgrade →</small></div></div>
+  <!-- HOME -->
+  <div class="view on" id="view-home">
+    <div class="hero">
+      <div class="k">💰 Wallet balance</div>
+      <div class="bal">0 <small>credits ≈ $0.00</small></div>
+      <div class="stats">
+        <div><b>Free</b>Plan</div>
+        <div><b>—</b>Trust score</div>
+        <div><b>200+</b>Tools</div>
+        <div><b>18</b>Languages</div>
+      </div>
+      <div class="row">
+        <button class="hbtn white" data-act="topup">＋ Top up</button>
+        <button class="hbtn glass" data-act="earn">📣 Earn money</button>
+      </div>
+    </div>
+
+    <div class="search">🔍 <input id="q" type="text" placeholder="Search 200+ tools… (download, pdf, price, mail)"></div>
+
+    <div class="sec"><h2>⭐ Featured</h2><span>hand-picked</span></div>
+    <div class="rail" id="rail"></div>
+
+    <div class="sec"><h2>🧩 All tools</h2><span id="count"></span></div>
+    <div class="chips" id="chips">
+      <div class="chip on" data-cat="all">All</div>
+      <div class="chip" data-cat="fav">⭐ Favorites</div>
+      <div class="chip" data-cat="dl">📥 Download</div>
+      <div class="chip" data-cat="media">🎬 Media</div>
+      <div class="chip" data-cat="ai">🧠 AI</div>
+      <div class="chip" data-cat="money">💰 Money</div>
+      <div class="chip" data-cat="group">🛡 Groups</div>
+      <div class="chip" data-cat="tools">🧰 Tools</div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="owner-slot"></div>
   </div>
 
-  <div class="search">🔍 <input id="q" type="text" placeholder="Search 200+ tools… (e.g. download, pdf, price)"></div>
-
-  <div class="chips" id="chips">
-    <div class="chip on" data-cat="all">All</div>
-    <div class="chip" data-cat="dl">📥 Download</div>
-    <div class="chip" data-cat="media">🎬 Media</div>
-    <div class="chip" data-cat="ai">🧠 AI</div>
-    <div class="chip" data-cat="money">💰 Money</div>
-    <div class="chip" data-cat="group">🛡 Groups</div>
-    <div class="chip" data-cat="tools">🧰 Tools</div>
+  <!-- TOOLS -->
+  <div class="view" id="view-tools">
+    <div class="sec"><h2>🧩 Tool library</h2><span>everything, A–Z</span></div>
+    <div id="tools-list"></div>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <!-- WALLET -->
+  <div class="view" id="view-wallet">
+    <div class="hero">
+      <div class="k">💰 Wallet balance</div>
+      <div class="bal">0 <small>credits ≈ $0.00</small></div>
+      <div class="row" style="margin-top:12px">
+        <button class="hbtn white" data-act="topup">＋ Top up</button>
+        <button class="hbtn glass" data-act="withdraw">↗ Withdraw</button>
+      </div>
+    </div>
+    <div class="group-title">Top up with</div>
+    <div class="row-item" data-act="topup"><div class="ic" style="background:rgba(240,210,77,.15)">⭐</div><div><h3>Telegram Stars</h3><p>Instant — pay right inside Telegram</p></div><span class="arr">›</span></div>
+    <div class="row-item" data-act="topup"><div class="ic" style="background:rgba(77,166,240,.15)">💎</div><div><h3>TON</h3><p>Send TON, credited automatically</p></div><span class="arr">›</span></div>
+    <div class="row-item" data-act="topup"><div class="ic" style="background:rgba(77,240,160,.13)">₮</div><div><h3>USDT</h3><p>Stable value, locked rate at purchase</p></div><span class="arr">›</span></div>
+    <div class="group-title">Recent activity</div>
+    <p class="note">Nothing here yet — your deposits, purchases and earnings will appear in this list with verifiable receipts.</p>
+    <p class="note">🔒 Safety: deposit addresses are shown ONLY inside this official bot — never trust anyone who DMs you an address.</p>
+  </div>
+
+  <!-- EARN -->
+  <div class="view" id="view-earn">
+    <div class="sec"><h2>📣 Earn with BotMother</h2><span>for owners</span></div>
+    <div class="row-item"><div class="ic" style="background:rgba(176,77,240,.15)">👥</div><div><h3>Your groups & channels</h3><p>Add the bot and start earning from network ads</p></div><span class="arr">›</span></div>
+    <a class="big-cta" id="addgroup">＋ Add BotMother to my group</a>
+    <div class="group-title">How owners earn</div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(240,77,77,.13)">📺</div><div><h3>Revenue share</h3><p>A cut of every ad shown in your group — paid automatically</p></div></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(77,240,201,.13)">🎟</div><div><h3>Free ad quota</h3><p>Keep the bot, get free promotion for your own channel</p></div></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(240,154,77,.15)">🔄</div><div><h3>Exchange network</h3><p>Automatic cross-promo with channels like yours</p></div></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(240,210,77,.15)">🏆</div><div><h3>Ambassador rewards</h3><p>Bring the bot to more groups, climb the leaderboard</p></div></div>
+    <div class="group-title">Advertisers</div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(77,201,240,.15)">👁</div><div><h3>Buy views</h3><p>Pay per real view — ads remove themselves at your cap, with Telegram's own counter as proof</p></div></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(138,77,240,.15)">🛍</div><div><h3>Ad slot shop</h3><p>Pick a slot, pay, campaign runs itself</p></div></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="view" id="view-profile">
+    <div class="sec"><h2>👤 My account</h2></div>
+    <div class="row-item"><div class="ic" id="pavatar" style="background:rgba(176,77,240,.15)">M</div><div><h3 id="pname">Guest</h3><p id="pplan">Free plan · Trust score —</p></div></div>
+    <div class="group-title">🌐 Language</div>
+    <div class="lang-grid" id="langs"></div>
+    <div class="group-title">More</div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(77,201,240,.14)">⭐</div><div><h3>Go VIP</h3><p>Higher limits, priority, exclusive tools</p></div><span class="arr">›</span></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(240,77,110,.13)">🛡</div><div><h3>Is it really us?</h3><p>Verify any message or receipt — clones can't fake our signature</p></div><span class="arr">›</span></div>
+    <div class="row-item" data-act="soon"><div class="ic" style="background:rgba(138,147,166,.16)">❓</div><div><h3>Help & support</h3><p>Guides and answers, in your language</p></div><span class="arr">›</span></div>
+    <p class="note">BotMother v0.1 — new tools land every week. Made with ❤️ for everyone, everywhere.</p>
+  </div>
 
   <div class="tabbar">
-    <div class="tab on"><span class="ti">🏠</span>Home</div>
-    <div class="tab"><span class="ti">🧩</span>Tools</div>
-    <div class="tab"><span class="ti">💰</span>Wallet</div>
-    <div class="tab"><span class="ti">📣</span>Earn</div>
-    <div class="tab"><span class="ti">👤</span>Profile</div>
+    <div class="tab on" data-view="home"><span class="ti">🏠</span>Home</div>
+    <div class="tab" data-view="tools"><span class="ti">🧩</span>Tools</div>
+    <div class="tab" data-view="wallet"><span class="ti">💰</span>Wallet</div>
+    <div class="tab" data-view="earn"><span class="ti">📣</span>Earn</div>
+    <div class="tab" data-view="profile"><span class="ti">👤</span>Profile</div>
   </div>
 
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
+  const OWNER_ID = 6456229640;
+  const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+  function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
+  function send(obj){ if (tg) tg.sendData(JSON.stringify(obj)); }
+  function soon(){ if (tg && tg.showAlert) tg.showAlert('🚧 Coming very soon — this section is under construction.'); }
+
+  if (user) {
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Friend';
+    document.getElementById('uname').textContent = name;
+    document.getElementById('pname').textContent = name + (user.username ? ' · @' + user.username : '');
+    const initial = (user.first_name || 'M').trim().charAt(0).toUpperCase();
+    const av = document.getElementById('avatar');
+    if (user.photo_url) av.innerHTML = '<img src="' + user.photo_url + '" alt="">'; else av.textContent = initial;
+    document.getElementById('pavatar').textContent = initial;
+  }
+
   const FEATURES = [
     ['dl','📥','Download Center','YouTube, Instagram, TikTok, Spotify & more','#b04df0','HOT'],
-    ['dl','🎵','Song Finder','Send a clip, get the song','#f04d8a',''],
-    ['dl','☁️','Server Download','We fetch it at full speed','#4d8af0',''],
+    ['dl','🎵','Song Finder','Send a clip — get the song','#f04d8a',''],
+    ['dl','☁️','Server Download','We fetch big files at full speed','#4d8af0',''],
     ['media','🎬','Video to MP3','Any video → clean audio','#f09a4d',''],
     ['media','🗜','Compressor','Shrink videos & photos','#4df0b0',''],
     ['media','🎞','GIF Maker','Video moments → GIF','#f0e04d',''],
-    ['media','🖼','Image to PDF','Photos → tidy PDF','#4dc9f0',''],
-    ['media','✨','Remove Background','One tap, clean cut-out','#c94df0','AI'],
+    ['media','🖼','Image to PDF','Photos → one tidy PDF','#4dc9f0',''],
+    ['media','📄','PDF Tools','Merge, split & convert PDFs','#f07a4d',''],
+    ['media','✂️','Sticker Maker','Photo or video → sticker','#c94df0',''],
+    ['media','✨','Remove Background','One tap, clean cut-out','#8a4df0','AI'],
     ['media','🎤','Vocal Remover','Song → karaoke track','#f04d6e','AI'],
+    ['media','🎨','Colorize & Upscale','Old photos, new life','#4df0c9','AI'],
     ['ai','💬','AI Chat','Chat with top AI models','#4df0e0','AI'],
-    ['ai','🗣','Voice Assistant','Talk, it answers back','#8af04d','AI'],
-    ['ai','📄','Chat with PDF','Ask questions from any file','#f0b04d','AI'],
+    ['ai','🗣','Voice Assistant','Talk — it answers back','#8af04d','AI'],
+    ['ai','📚','Chat with PDF','Ask questions from any file','#f0b04d','AI'],
     ['ai','🔤','OCR','Photo text → editable text','#4d7af0',''],
-    ['money','💱','Live Prices','Currency, gold & crypto','#f0d24d',''],
-    ['money','📈','Price Alerts','Ping when it hits your number','#4df08a',''],
-    ['money','🧾','Expense Tracker','Personal money diary','#f08a4d',''],
-    ['money','🛍','Shop','Buy slots, VIP & more','#c94df0',''],
-    ['group','🛡','Group Guardian','Anti-spam, captcha, locks','#4da6f0','PRO'],
-    ['group','📣','Ad Network','Reach thousands of groups','#f04d4d','NEW'],
-    ['group','🔄','Exchange Network','Grow with partner channels','#4df0c9','NEW'],
-    ['tools','📧','Temp Mail','Disposable inboxes in-bot','#8a4df0',''],
-    ['tools','🔐','Gmail Variants','Dots & plus generator','#4df07a',''],
-    ['tools','📦','My Cloud','Your files, searchable','#f09a4d',''],
+    ['ai','🌍','Translator','Text, photos & voice — 100+ languages','#4dc9f0',''],
+    ['ai','🖌','AI Image Maker','Describe it, get the picture','#f04dc9','AI'],
+    ['money','💱','Live Prices','Currency, gold & crypto — live','#f0d24d',''],
+    ['money','📈','Price Alerts','Ping the moment it hits your number','#4df08a',''],
+    ['money','🧾','Expense Tracker','Your personal money diary','#f08a4d',''],
+    ['money','🛍','Shop','Slots, VIP, covers & more','#c94df0',''],
+    ['money','⭐','Go VIP','Higher limits & exclusive tools','#ffd24d','VIP'],
+    ['group','🛡','Group Guardian','Anti-spam, captcha, locks & filters','#4da6f0','PRO'],
+    ['group','📣','Ad Network','Reach thousands of groups & channels','#f04d4d','NEW'],
+    ['group','🔄','Exchange Network','Grow together with partner channels','#2fd6ae','NEW'],
+    ['group','🎰','Fair Raffles','Provably-fair giveaways','#f0a04d',''],
+    ['tools','📧','Temp Mail','Disposable inboxes, codes in-bot','#8a4df0',''],
+    ['tools','🔐','Gmail Variants','Dots & plus — thousands of addresses','#4df07a',''],
+    ['tools','☁️','My Cloud','Your files, organized & searchable','#f09a4d',''],
     ['tools','🔳','QR Studio','Make & scan QR codes','#4dc9f0',''],
+    ['tools','⏰','Smart Reminders','Tell it like a human, it reminds you','#f04d8a',''],
   ];
+  const CATS = {dl:'📥 Download', media:'🎬 Media Studio', ai:'🧠 AI Hub', money:'💰 Money', group:'🛡 Groups & Channels', tools:'🧰 Everyday Tools'};
+
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem('bm_favs') || '[]'); } catch(e) {}
+  function saveFavs(){ try { localStorage.setItem('bm_favs', JSON.stringify(favs)); } catch(e){} }
+
   const grid = document.getElementById('grid');
-  function render(cat, q){
+  let cat = 'all';
+  function tileHTML(f){
+    const fav = favs.includes(f[2]) ? ' on' : '';
+    return (f[6] ? `<span class="badge">${f[6]}</span>` : '') +
+      `<div class="ic" style="background:${f[5]}26">${f[1]}</div><h3>${f[2]}</h3><p>${f[3]}</p>` +
+      `<span class="star${fav}" data-star="${f[2]}">★</span>`;
+  }
+  function render(){
+    const q = document.getElementById('q').value.toLowerCase();
+    const list = FEATURES.filter(f =>
+      (cat === 'all' || (cat === 'fav' ? favs.includes(f[2]) : f[0] === cat)) &&
+      (f[2] + ' ' + f[3]).toLowerCase().includes(q));
     grid.innerHTML = '';
-    FEATURES.filter(f => (cat==='all' || f[0]===cat) &&
-      (f[2]+' '+f[3]).toLowerCase().includes(q.toLowerCase()))
-    .forEach(f => {
+    list.forEach(f => {
       const d = document.createElement('div');
-      d.className = 'tile';
-      d.innerHTML = (f[6] ? `<span class="badge">${f[6]}</span>` : '') +
-        `<div class="ic" style="background:${f[5]}26">${f[1]}</div><h3>${f[2]}</h3><p>${f[3]}</p>`;
-      d.onclick = () => { if (tg) tg.sendData(JSON.stringify({feature: f[2]})); };
+      d.className = 'tile'; d.innerHTML = tileHTML(f);
+      d.onclick = e => {
+        haptic();
+        if (e.target.dataset.star) {
+          const n = e.target.dataset.star;
+          favs = favs.includes(n) ? favs.filter(x => x !== n) : favs.concat(n);
+          saveFavs(); render(); renderTools(); return;
+        }
+        send({feature: f[2]});
+      };
       grid.appendChild(d);
     });
-    if (!grid.children.length)
-      grid.innerHTML = '<p style="color:var(--hint);grid-column:1/-1;text-align:center">Nothing found — try another word 🔍</p>';
+    document.getElementById('count').textContent = list.length + ' shown';
+    if (!list.length) grid.innerHTML = '<p class="note" style="grid-column:1/-1;text-align:center">Nothing found — try another word 🔍</p>';
   }
-  let cat = 'all';
   document.getElementById('chips').addEventListener('click', e => {
     if (!e.target.classList.contains('chip')) return;
+    haptic();
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-    e.target.classList.add('on'); cat = e.target.dataset.cat;
-    render(cat, document.getElementById('q').value);
+    e.target.classList.add('on'); cat = e.target.dataset.cat; render();
   });
-  document.getElementById('q').addEventListener('input', e => render(cat, e.target.value));
-  render('all', '');
+  document.getElementById('q').addEventListener('input', render);
+
+  const FEATURED = [
+    ['📥','Download Center','Every platform, one place','linear-gradient(135deg,#7b2ff7,#b04df0)'],
+    ['💬','AI Chat','Ask anything, get answers','linear-gradient(135deg,#0f9b8e,#2fd6ae)'],
+    ['📣','Ad Network','Your ad, thousands of groups','linear-gradient(135deg,#e0447c,#f0764d)'],
+    ['🛡','Group Guardian','Digi-level protection','linear-gradient(135deg,#2f6df7,#4dc9f0)'],
+  ];
+  const rail = document.getElementById('rail');
+  FEATURED.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'feat'; d.style.background = f[3];
+    d.innerHTML = `<div class="fi">${f[0]}</div><h3>${f[1]}</h3><p>${f[2]}</p>`;
+    d.onclick = () => { haptic(); send({feature: f[1]}); };
+    rail.appendChild(d);
+  });
+
+  function renderTools(){
+    const wrap = document.getElementById('tools-list');
+    wrap.innerHTML = '';
+    Object.keys(CATS).forEach(c => {
+      const t = document.createElement('div');
+      t.className = 'group-title'; t.textContent = CATS[c];
+      wrap.appendChild(t);
+      FEATURES.filter(f => f[0] === c).forEach(f => {
+        const d = document.createElement('div');
+        d.className = 'row-item';
+        d.innerHTML = `<div class="ic" style="background:${f[5]}22">${f[1]}</div><div><h3>${f[2]}</h3><p>${f[3]}</p></div><span class="arr">›</span>`;
+        d.onclick = () => { haptic(); send({feature: f[2]}); };
+        wrap.appendChild(d);
+      });
+    });
+  }
+  renderTools();
+
+  if (user && user.id === OWNER_ID) {
+    const d = document.createElement('div');
+    d.className = 'row-item';
+    d.style.marginTop = '14px';
+    d.innerHTML = '<div class="ic" style="background:rgba(255,210,77,.16)">👑</div><div><h3>Management Space</h3><p>Owner only — command room, ads, users, money</p></div><span class="arr">›</span>';
+    d.onclick = () => { haptic(); send({feature: '__owner__'}); };
+    document.getElementById('owner-slot').appendChild(d);
+  }
+
+  const LANGS = [['en','English'],['fa','فارسی'],['ar','العربية'],['tr','Türkçe'],['ru','Русский'],['uk','Українська'],['es','Español'],['pt','Português'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['hi','हिन्दी'],['ur','اردو'],['zh','中文'],['ja','日本語'],['ko','한국어'],['id','Bahasa Indonesia'],['uz',"O'zbek"]];
+  let curLang = (user && user.language_code || 'en').slice(0,2);
+  if (!LANGS.some(l => l[0] === curLang)) curLang = 'en';
+  const langWrap = document.getElementById('langs');
+  function renderLangs(){
+    document.getElementById('langpill').textContent = '🌐 ' + curLang.toUpperCase();
+    langWrap.innerHTML = '';
+    LANGS.forEach(l => {
+      const d = document.createElement('div');
+      d.className = 'lang-cell' + (l[0] === curLang ? ' on' : '');
+      d.textContent = l[1];
+      d.onclick = () => { haptic(); curLang = l[0]; renderLangs(); send({set_language: l[0]}); };
+      langWrap.appendChild(d);
+    });
+  }
+  renderLangs();
+  document.getElementById('langpill').onclick = () => switchView('profile');
+
+  function switchView(name){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    document.getElementById('view-' + name).classList.add('on');
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === name));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { haptic(); switchView(t.dataset.view); });
+  document.querySelectorAll('[data-act]').forEach(el => {
+    el.onclick = () => {
+      haptic();
+      const a = el.dataset.act;
+      if (a === 'topup' || a === 'withdraw') switchView('wallet');
+      else if (a === 'earn') switchView('earn');
+      else soon();
+    };
+  });
+  const addBtn = document.getElementById('addgroup');
+  if (addBtn) addBtn.onclick = () => {
+    haptic();
+    const url = 'https://t.me/iBotMother_bot?startgroup=true';
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url;
+  };
+
+  render();
 </script>
 </body>
 </html>
