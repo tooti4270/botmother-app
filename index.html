@@ -265,6 +265,8 @@
   const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
   function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
   function send(obj){ if (tg) tg.sendData(JSON.stringify(obj)); }
+  function go(param){ const url = 'https://t.me/iBotMother_bot?start=' + param; if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url; }
+  function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, ''); }
   function soon(){ if (tg && tg.showAlert) tg.showAlert('🚧 ' + T('soon')); }
   function store(k, v){ try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
 
@@ -399,7 +401,7 @@
           favs = favs.includes(n) ? favs.filter(x => x !== n) : favs.concat(n);
           store('bm_favs', JSON.stringify(favs)); render(); return;
         }
-        send({feature: f[2]});
+        go('feat_' + slug(f[2]));
       };
       grid.appendChild(d);
     });
@@ -431,7 +433,7 @@
       } else {
         const f = FEATURES[fd[1]];
         d.innerHTML = `<div class="fi">${icon(f)}</div><h3>${fname(f)}</h3><p>${fdesc(f)}</p>`;
-        d.onclick = () => { haptic(); send({feature: f[2]}); };
+        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
       }
       rail.appendChild(d);
     });
@@ -447,7 +449,7 @@
         const d = document.createElement('div');
         d.className = 'row-item';
         d.innerHTML = `<div class="ic" style="${iconBg(f)}">${icon(f)}</div><div><h3>${fname(f)}</h3><p>${fdesc(f)}</p></div><span class="arr">›</span>`;
-        d.onclick = () => { haptic(); send({feature: f[2]}); };
+        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
         wrap.appendChild(d);
       });
     });
@@ -465,7 +467,7 @@
       } else {
         const f = FEATURES[ix];
         d.innerHTML = `<div class="ring"><div class="in" style="${iconBg(f)};border:2px solid var(--bg)">${icon(f)}</div></div><span>${fname(f)}</span>`;
-        d.onclick = () => { haptic(); send({feature: f[2]}); };
+        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
       }
       wrap.appendChild(d);
     });
@@ -477,7 +479,7 @@
       const d = document.createElement('div');
       d.className = 'row-item'; d.style.marginTop = '14px';
       d.innerHTML = `<div class="ic" style="background:rgba(255,210,77,.16)">👑</div><div><h3>${T('owner_t')}</h3><p>${T('owner_d')}</p></div><span class="arr">›</span>`;
-      d.onclick = () => { haptic(); send({feature: '__owner__'}); };
+      d.onclick = () => { haptic(); go('owner'); };
       slot.appendChild(d);
     }
   }
