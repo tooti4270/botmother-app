@@ -295,7 +295,7 @@
   var closeBtn = document.getElementById('closebtn');
   if (closeBtn) closeBtn.addEventListener('click', function(){ if (tg) tg.close(); });
   if (tg && tg.BackButton) { try { tg.BackButton.show(); tg.onEvent('backButtonClicked', function(){ if (window.__sheetOpen) { closeSheet(); } else { tg.close(); } }); } catch(e){} }
-  const OWNER_ID = 6456229640;
+  const OWNER_ID = 9274968113;
   const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
   function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
   function send(obj){ if (tg) tg.sendData(JSON.stringify(obj)); }
