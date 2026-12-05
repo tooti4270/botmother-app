@@ -94,6 +94,17 @@
   .scorebar .sc{flex:1;background:var(--card);border-radius:14px;padding:11px;text-align:center}
   .scorebar .sc b{display:block;font-size:19px}
   .scorebar .sc span{font-size:11px;color:var(--hint)}
+  .sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;z-index:60}
+  .sheetwrap.open{display:flex}
+  .sheet{background:var(--card);border-radius:22px 22px 0 0;padding:24px 18px 30px;width:100%;text-align:center;animation:slideup .22s ease}
+  @keyframes slideup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet-ic{width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .sheet-ic svg{width:32px;height:32px}
+  .sheet h3{margin:0 0 6px;font-size:18px}
+  .sheet p{margin:0 0 10px;color:var(--hint);font-size:13.5px;line-height:1.7}
+  .sheet-badge{display:inline-block;background:rgba(240,176,77,.15);color:#f0b04d;border-radius:99px;padding:5px 12px;font-size:12px;margin-bottom:12px}
+  .sheet-btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-family:inherit;cursor:pointer;margin-top:9px;background:linear-gradient(135deg,var(--accent),#8a4df0);color:#fff;font-weight:600}
+  .sheet-btn.ghost{background:rgba(255,255,255,.06);color:var(--text);font-weight:400}
 </style>
 <style>
   /* ===== v4 visual overhaul ===== */
@@ -255,6 +266,18 @@
     <p class="note" data-i18n="game_note">Just for fun — more games (quiz, word games, group leaderboards) are coming to the bot.</p>
   </div>
 
+  <div class="sheetwrap" id="sheetwrap">
+    <div class="sheet">
+      <div class="sheet-ic" id="sheet-ic"></div>
+      <h3 id="sheet-name"></h3>
+      <p id="sheet-desc"></p>
+      <span class="sheet-badge" id="sheet-status"></span>
+      <p id="sheet-hint"></p>
+      <button class="sheet-btn" id="sheet-chat"></button>
+      <button class="sheet-btn ghost" id="sheet-close"></button>
+    </div>
+  </div>
+
   <div class="tabbar">
     <div class="tab on" data-view="home"><span class="ti">🏠</span><span data-i18n="thome">Home</span></div>
     <div class="tab" data-view="tools"><span class="ti">🧩</span><span data-i18n="ttools">Tools</span></div>
@@ -268,19 +291,39 @@
   if (tg) { tg.ready(); tg.expand(); }
   var closeBtn = document.getElementById('closebtn');
   if (closeBtn) closeBtn.addEventListener('click', function(){ if (tg) tg.close(); });
-  if (tg && tg.BackButton) { try { tg.BackButton.show(); tg.onEvent('backButtonClicked', function(){ tg.close(); }); } catch(e){} }
+  if (tg && tg.BackButton) { try { tg.BackButton.show(); tg.onEvent('backButtonClicked', function(){ if (window.__sheetOpen) { closeSheet(); } else { tg.close(); } }); } catch(e){} }
   const OWNER_ID = 6456229640;
   const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
   function haptic(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
   function send(obj){ if (tg) tg.sendData(JSON.stringify(obj)); }
   function go(param){ const url = 'https://t.me/iBotMother_bot?start=' + param; if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url; }
+  function openSheet(f){
+    const ic = document.getElementById('sheet-ic');
+    ic.setAttribute('style', iconBg(f)); ic.innerHTML = icon(f);
+    document.getElementById('sheet-name').textContent = fname(f);
+    document.getElementById('sheet-desc').textContent = fdesc(f);
+    document.getElementById('sheet-status').textContent = T('sheet_status');
+    document.getElementById('sheet-hint').textContent = T('sheet_hint');
+    const chatBtn = document.getElementById('sheet-chat');
+    chatBtn.textContent = T('sheet_chat');
+    chatBtn.onclick = () => { haptic(); closeSheet(); go('feat_' + slug(f[2])); };
+    document.getElementById('sheet-close').textContent = T('sheet_close');
+    document.getElementById('sheetwrap').classList.add('open');
+    window.__sheetOpen = true;
+  }
+  function closeSheet(){
+    document.getElementById('sheetwrap').classList.remove('open');
+    window.__sheetOpen = false;
+  }
+  document.getElementById('sheetwrap').addEventListener('click', e => { if (e.target.id === 'sheetwrap') closeSheet(); });
+  document.getElementById('sheet-close').addEventListener('click', () => { haptic(); closeSheet(); });
   function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, ''); }
   function soon(){ if (tg && tg.showAlert) tg.showAlert('🚧 ' + T('soon')); }
   function store(k, v){ try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
 
   const STR = {
-    en: { soon:'Coming very soon — under construction.', balance:'💰 Wallet balance', credits:'credits ≈ $0.00', free:'Free', plan:'Plan', trust:'Trust score', tools:'Tools', languages:'Languages', topup:'＋ Top up', withdraw:'↗ Withdraw', earnbtn:'📣 Earn money', featured:'⭐ Featured', handpicked:'hand-picked', alltools:'🧩 All tools', call:'All', cfav:'⭐ Favorites', cdl:'📥 Download', cmedia:'🎬 Media', cai:'🧠 AI', cmoney:'💰 Money', cgroup:'🛡 Groups', ctools:'🧰 Tools', shown:'shown', nothing:'Nothing found — try another word 🔍', library:'🧩 Tool library', az:'everything, A–Z', topupwith:'Top up with', stars_d:'Instant — pay right inside Telegram', ton_d:'Send TON, credited automatically', usdt_d:'Stable value, locked rate at purchase', recent:'Recent activity', recent_d:'Nothing here yet — your deposits, purchases and earnings will appear in this list with verifiable receipts.', safety:'🔒 Safety: deposit addresses are shown ONLY inside this official bot — never trust anyone who DMs you an address.', earntitle:'📣 Earn with BotMother', forowners:'for owners', yourgroups:'Your groups & channels', yourgroups_d:'Add the bot and start earning from network ads', addgroup:'Add BotMother to my group', howearn:'How owners earn', revshare:'Revenue share', revshare_d:'A cut of every ad shown in your group — paid automatically', freequota:'Free ad quota', freequota_d:'Keep the bot, get free promotion for your own channel', exchange:'Exchange network', exchange_d:'Automatic cross-promo with channels like yours', ambassador:'Ambassador rewards', ambassador_d:'Bring the bot to more groups, climb the leaderboard', advertisers:'Advertisers', buyviews:'Buy views', buyviews_d:"Pay per real view — ads remove themselves at your cap, with Telegram's own counter as proof", slotshop:'Ad slot shop', slotshop_d:'Pick a slot, pay, campaign runs itself', myaccount:'👤 My account', language:'🌐 Language', more:'More', govip:'Go VIP', govip_d:'Higher limits, priority, exclusive tools', verify:'Is it really us?', verify_d:"Verify any message or receipt — clones can't fake our signature", help:'Help & support', help_d:'Guides and answers, in your language', version:'BotMother v0.2 — new tools land every week. Made with ❤️ for everyone, everywhere.', play:'Play Tap Rush — beat your best!', thome:'Home', ttools:'Tools', twallet:'Wallet', tearn:'Earn', tprofile:'Profile', search_ph:'Search 200+ tools… (download, pdf, price, mail)', game_sub:'20 seconds — tap the glowing tiles!', score:'Score', seconds:'Seconds', best:'Best', start:'Start', game_note:'Just for fun — more games (quiz, word games, group leaderboards) are coming to the bot.', game_over:'Time! Your score: ', greet:['Good morning','Good afternoon','Good evening','Good night'], tagline:'The all-in-one bot — hundreds of tools, one home', freeplan:'Free plan · Trust score —', owner_t:'Management Space', owner_d:'Owner only — command room, ads, users, money' },
-    fa: { soon:'خیلی زود میاد — در حال ساخته 🚧', balance:'💰 موجودی کیف پول', credits:'اعتبار ≈ ۰ دلار', free:'رایگان', plan:'اشتراک', trust:'امتیاز اعتماد', tools:'ابزار', languages:'زبان', topup:'＋ شارژ کن', withdraw:'↗ برداشت', earnbtn:'📣 کسب درآمد', featured:'⭐ برگزیده‌ها', handpicked:'دست‌چین', alltools:'🧩 همهٔ ابزارها', call:'همه', cfav:'⭐ علاقه‌مندی‌ها', cdl:'📥 دانلود', cmedia:'🎬 مدیا', cai:'🧠 هوش مصنوعی', cmoney:'💰 پول', cgroup:'🛡 گروه‌ها', ctools:'🧰 ابزارها', shown:'ابزار', nothing:'چیزی پیدا نشد — یه کلمهٔ دیگه امتحان کن 🔍', library:'🧩 کتابخانهٔ ابزارها', az:'همه‌چیز، الف تا ی', topupwith:'شارژ با', stars_d:'فوری — همین‌جا تو تلگرام پرداخت کن', ton_d:'تون بفرست، خودکار شارژ می‌شه', usdt_d:'ارزش ثابت، نرخ موقع خرید قفل می‌شه', recent:'فعالیت‌های اخیر', recent_d:'هنوز چیزی نیست — شارژها، خریدها و درآمدت با رسید قابل بررسی اینجا میاد.', safety:'🔒 امنیت: آدرس واریز فقط داخل همین بات رسمی نشون داده می‌شه — به کسی که تو پی‌وی آدرس می‌فرسته اعتماد نکن.', earntitle:'📣 با بات مادر پول دربیار', forowners:'برای مدیرها', yourgroups:'گروه‌ها و کانال‌های تو', yourgroups_d:'بات رو اضافه کن و از تبلیغات شبکه درآمد داشته باش', addgroup:'افزودن بات مادر به گروه من', howearn:'مدیرها چطور درآمد دارن', revshare:'سهم از تبلیغات', revshare_d:'از هر تبلیغی که تو گروهت پخش بشه سهم می‌گیری — پرداخت خودکار', freequota:'سهمیهٔ تبلیغ رایگان', freequota_d:'بات رو نگه دار، برای کانالت تبلیغ رایگان بگیر', exchange:'شبکهٔ تبادل', exchange_d:'تبادل خودکار با کانال‌های هم‌موضوع و هم‌اندازه', ambassador:'جایزهٔ سفیرها', ambassador_d:'بات رو به گروه‌های بیشتری ببر و برو بالای جدول', advertisers:'تبلیغ‌دهنده‌ها', buyviews:'خرید بازدید', buyviews_d:'به‌ازای بازدید واقعی پول بده — تبلیغ سر سقفت خودش حذف می‌شه و شمارندهٔ خود تلگرام مدرکته', slotshop:'فروشگاه اسلات تبلیغ', slotshop_d:'اسلات رو انتخاب کن، پرداخت کن، کمپین خودش اجرا می‌شه', myaccount:'👤 حساب من', language:'🌐 زبان', more:'بیشتر', govip:'اشتراک VIP', govip_d:'سقف بالاتر، اولویت و ابزارهای اختصاصی', verify:'واقعاً ماییم؟', verify_d:'هر پیام یا رسیدی رو بررسی کن — کلون‌ها امضای ما رو نمی‌تونن جعل کنن', help:'راهنما و پشتیبانی', help_d:'راهنما و جواب سؤال‌ها، به زبان خودت', version:'بات مادر نسخهٔ ۰٫۲ — هر هفته ابزار تازه میاد. ساخته‌شده با ❤️ برای همه، همه‌جا.', play:'بازی «ضربهٔ سریع» — رکورد خودت رو بزن!', thome:'خانه', ttools:'ابزارها', twallet:'کیف پول', tearn:'کسب درآمد', tprofile:'حساب من', search_ph:'بین ۲۰۰+ ابزار بگرد… (دانلود، pdf، قیمت، ایمیل)', game_sub:'۲۰ ثانیه — خونه‌های روشن رو بزن!', score:'امتیاز', seconds:'ثانیه', best:'رکورد', start:'شروع', game_note:'فقط برای سرگرمی — بازی‌های بیشتر (کوئیز، کلمه‌بازی، جدول گروهی) تو راهه.', game_over:'وقت تموم شد! امتیازت: ', greet:['صبح بخیر','ظهر بخیر','عصر بخیر','شب بخیر'], tagline:'بات همه‌کاره — صدها ابزار، یه خونه', freeplan:'اشتراک رایگان · امتیاز اعتماد —', owner_t:'فضای مدیریت', owner_d:'فقط مالک — اتاق فرمان، تبلیغات، کاربرها، پول' }
+    en: { soon:'Coming very soon — under construction.', balance:'💰 Wallet balance', credits:'credits ≈ $0.00', free:'Free', plan:'Plan', trust:'Trust score', tools:'Tools', languages:'Languages', topup:'＋ Top up', withdraw:'↗ Withdraw', earnbtn:'📣 Earn money', featured:'⭐ Featured', handpicked:'hand-picked', alltools:'🧩 All tools', call:'All', cfav:'⭐ Favorites', cdl:'📥 Download', cmedia:'🎬 Media', cai:'🧠 AI', cmoney:'💰 Money', cgroup:'🛡 Groups', ctools:'🧰 Tools', shown:'shown', nothing:'Nothing found — try another word 🔍', library:'🧩 Tool library', az:'everything, A–Z', topupwith:'Top up with', stars_d:'Instant — pay right inside Telegram', ton_d:'Send TON, credited automatically', usdt_d:'Stable value, locked rate at purchase', recent:'Recent activity', recent_d:'Nothing here yet — your deposits, purchases and earnings will appear in this list with verifiable receipts.', safety:'🔒 Safety: deposit addresses are shown ONLY inside this official bot — never trust anyone who DMs you an address.', earntitle:'📣 Earn with BotMother', forowners:'for owners', yourgroups:'Your groups & channels', yourgroups_d:'Add the bot and start earning from network ads', addgroup:'Add BotMother to my group', howearn:'How owners earn', revshare:'Revenue share', revshare_d:'A cut of every ad shown in your group — paid automatically', freequota:'Free ad quota', freequota_d:'Keep the bot, get free promotion for your own channel', exchange:'Exchange network', exchange_d:'Automatic cross-promo with channels like yours', ambassador:'Ambassador rewards', ambassador_d:'Bring the bot to more groups, climb the leaderboard', advertisers:'Advertisers', buyviews:'Buy views', buyviews_d:"Pay per real view — ads remove themselves at your cap, with Telegram's own counter as proof", slotshop:'Ad slot shop', slotshop_d:'Pick a slot, pay, campaign runs itself', myaccount:'👤 My account', language:'🌐 Language', more:'More', govip:'Go VIP', govip_d:'Higher limits, priority, exclusive tools', verify:'Is it really us?', verify_d:"Verify any message or receipt — clones can't fake our signature", help:'Help & support', help_d:'Guides and answers, in your language', version:'BotMother v0.2 — new tools land every week. Made with ❤️ for everyone, everywhere.', play:'Play Tap Rush — beat your best!', thome:'Home', ttools:'Tools', twallet:'Wallet', tearn:'Earn', tprofile:'Profile', search_ph:'Search 200+ tools… (download, pdf, price, mail)', game_sub:'20 seconds — tap the glowing tiles!', score:'Score', seconds:'Seconds', best:'Best', start:'Start', game_note:'Just for fun — more games (quiz, word games, group leaderboards) are coming to the bot.', game_over:'Time! Your score: ', greet:['Good morning','Good afternoon','Good evening','Good night'], tagline:'The all-in-one bot — hundreds of tools, one home', freeplan:'Free plan · Trust score —', owner_t:'Management Space', owner_d:'Owner only — command room, ads, users, money', sheet_chat:'💬 Use it in the bot chat', sheet_close:'Close', sheet_status:'🚧 Under construction', sheet_hint:'This tool will soon work right here in the app. Until then, you can open it in the chat:' },
+    fa: { soon:'خیلی زود میاد — در حال ساخته 🚧', balance:'💰 موجودی کیف پول', credits:'اعتبار ≈ ۰ دلار', free:'رایگان', plan:'اشتراک', trust:'امتیاز اعتماد', tools:'ابزار', languages:'زبان', topup:'＋ شارژ کن', withdraw:'↗ برداشت', earnbtn:'📣 کسب درآمد', featured:'⭐ برگزیده‌ها', handpicked:'دست‌چین', alltools:'🧩 همهٔ ابزارها', call:'همه', cfav:'⭐ علاقه‌مندی‌ها', cdl:'📥 دانلود', cmedia:'🎬 مدیا', cai:'🧠 هوش مصنوعی', cmoney:'💰 پول', cgroup:'🛡 گروه‌ها', ctools:'🧰 ابزارها', shown:'ابزار', nothing:'چیزی پیدا نشد — یه کلمهٔ دیگه امتحان کن 🔍', library:'🧩 کتابخانهٔ ابزارها', az:'همه‌چیز، الف تا ی', topupwith:'شارژ با', stars_d:'فوری — همین‌جا تو تلگرام پرداخت کن', ton_d:'تون بفرست، خودکار شارژ می‌شه', usdt_d:'ارزش ثابت، نرخ موقع خرید قفل می‌شه', recent:'فعالیت‌های اخیر', recent_d:'هنوز چیزی نیست — شارژها، خریدها و درآمدت با رسید قابل بررسی اینجا میاد.', safety:'🔒 امنیت: آدرس واریز فقط داخل همین بات رسمی نشون داده می‌شه — به کسی که تو پی‌وی آدرس می‌فرسته اعتماد نکن.', earntitle:'📣 با بات مادر پول دربیار', forowners:'برای مدیرها', yourgroups:'گروه‌ها و کانال‌های تو', yourgroups_d:'بات رو اضافه کن و از تبلیغات شبکه درآمد داشته باش', addgroup:'افزودن بات مادر به گروه من', howearn:'مدیرها چطور درآمد دارن', revshare:'سهم از تبلیغات', revshare_d:'از هر تبلیغی که تو گروهت پخش بشه سهم می‌گیری — پرداخت خودکار', freequota:'سهمیهٔ تبلیغ رایگان', freequota_d:'بات رو نگه دار، برای کانالت تبلیغ رایگان بگیر', exchange:'شبکهٔ تبادل', exchange_d:'تبادل خودکار با کانال‌های هم‌موضوع و هم‌اندازه', ambassador:'جایزهٔ سفیرها', ambassador_d:'بات رو به گروه‌های بیشتری ببر و برو بالای جدول', advertisers:'تبلیغ‌دهنده‌ها', buyviews:'خرید بازدید', buyviews_d:'به‌ازای بازدید واقعی پول بده — تبلیغ سر سقفت خودش حذف می‌شه و شمارندهٔ خود تلگرام مدرکته', slotshop:'فروشگاه اسلات تبلیغ', slotshop_d:'اسلات رو انتخاب کن، پرداخت کن، کمپین خودش اجرا می‌شه', myaccount:'👤 حساب من', language:'🌐 زبان', more:'بیشتر', govip:'اشتراک VIP', govip_d:'سقف بالاتر، اولویت و ابزارهای اختصاصی', verify:'واقعاً ماییم؟', verify_d:'هر پیام یا رسیدی رو بررسی کن — کلون‌ها امضای ما رو نمی‌تونن جعل کنن', help:'راهنما و پشتیبانی', help_d:'راهنما و جواب سؤال‌ها، به زبان خودت', version:'بات مادر نسخهٔ ۰٫۲ — هر هفته ابزار تازه میاد. ساخته‌شده با ❤️ برای همه، همه‌جا.', play:'بازی «ضربهٔ سریع» — رکورد خودت رو بزن!', thome:'خانه', ttools:'ابزارها', twallet:'کیف پول', tearn:'کسب درآمد', tprofile:'حساب من', search_ph:'بین ۲۰۰+ ابزار بگرد… (دانلود، pdf، قیمت، ایمیل)', game_sub:'۲۰ ثانیه — خونه‌های روشن رو بزن!', score:'امتیاز', seconds:'ثانیه', best:'رکورد', start:'شروع', game_note:'فقط برای سرگرمی — بازی‌های بیشتر (کوئیز، کلمه‌بازی، جدول گروهی) تو راهه.', game_over:'وقت تموم شد! امتیازت: ', greet:['صبح بخیر','ظهر بخیر','عصر بخیر','شب بخیر'], tagline:'بات همه‌کاره — صدها ابزار، یه خونه', freeplan:'اشتراک رایگان · امتیاز اعتماد —', owner_t:'فضای مدیریت', owner_d:'فقط مالک — اتاق فرمان، تبلیغات، کاربرها، پول', sheet_chat:'💬 استفاده در چت بات', sheet_close:'بستن', sheet_status:'🚧 در حال ساخت', sheet_hint:'این ابزار به‌زودی همین‌جا تو اپ کار می‌کنه. تا اون موقع می‌تونی تو چت بات بازش کنی:' }
   };
   // [cat, icon, enName, enDesc, color, badge, faName, faDesc]
   const FEATURES = [
@@ -409,7 +452,7 @@
           favs = favs.includes(n) ? favs.filter(x => x !== n) : favs.concat(n);
           store('bm_favs', JSON.stringify(favs)); render(); return;
         }
-        go('feat_' + slug(f[2]));
+        openSheet(f);
       };
       grid.appendChild(d);
     });
@@ -441,7 +484,7 @@
       } else {
         const f = FEATURES[fd[1]];
         d.innerHTML = `<div class="fi">${icon(f)}</div><h3>${fname(f)}</h3><p>${fdesc(f)}</p>`;
-        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
+        d.onclick = () => { haptic(); openSheet(f); };
       }
       rail.appendChild(d);
     });
@@ -457,7 +500,7 @@
         const d = document.createElement('div');
         d.className = 'row-item';
         d.innerHTML = `<div class="ic" style="${iconBg(f)}">${icon(f)}</div><div><h3>${fname(f)}</h3><p>${fdesc(f)}</p></div><span class="arr">›</span>`;
-        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
+        d.onclick = () => { haptic(); openSheet(f); };
         wrap.appendChild(d);
       });
     });
@@ -475,7 +518,7 @@
       } else {
         const f = FEATURES[ix];
         d.innerHTML = `<div class="ring"><div class="in" style="${iconBg(f)};border:2px solid var(--bg)">${icon(f)}</div></div><span>${fname(f)}</span>`;
-        d.onclick = () => { haptic(); go('feat_' + slug(f[2])); };
+        d.onclick = () => { haptic(); openSheet(f); };
       }
       wrap.appendChild(d);
     });
